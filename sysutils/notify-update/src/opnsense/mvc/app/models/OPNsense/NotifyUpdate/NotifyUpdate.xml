@@ -1,0 +1,25 @@
+<model>
+    <mount>//OPNsense/notifyupdate</mount>
+    <description>Webhook notifications for firewall events</description>
+    <items>
+        <general>
+            <Enabled type="BooleanField">
+                <Default>0</Default>
+                <Required>Y</Required>
+            </Enabled>
+            <EndpointUrl type="UrlField">
+                <ValidationMessage>Please specify a valid HTTP(S) endpoint URL.</ValidationMessage>
+            </EndpointUrl>
+            <AuthToken type="TextField"/>
+            <ExtraHeaders type="TextField"/>
+            <NotifyOnce type="BooleanField">
+                <Default>1</Default>
+                <Required>Y</Required>
+            </NotifyOnce>
+            <VerifyTls type="BooleanField">
+                <Default>1</Default>
+                <Required>Y</Required>
+            </VerifyTls>
+        </general>
+    </items>
+</model>

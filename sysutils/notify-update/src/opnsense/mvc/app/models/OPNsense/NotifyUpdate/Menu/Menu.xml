@@ -1,0 +1,5 @@
+<menu>
+    <Services>
+        <NotifyUpdate VisibleName="Notify Update Alerts" cssClass="fa fa-bell fa-fw" url="/ui/notifyupdate"/>
+    </Services>
+</menu>

@@ -1,0 +1,38 @@
+<form>
+    <field>
+        <id>notifyupdate.general.Enabled</id>
+        <label>Enabled</label>
+        <type>checkbox</type>
+        <help>Send events to the endpoint. When disabled, scheduled checks do nothing. Test events are still sent.</help>
+    </field>
+    <field>
+        <id>notifyupdate.general.EndpointUrl</id>
+        <label>Endpoint URL</label>
+        <type>text</type>
+        <help>Full HTTP(S) URL that accepts a JSON POST, for example https://hooks.example.com/notify.</help>
+    </field>
+    <field>
+        <id>notifyupdate.general.AuthToken</id>
+        <label>Bearer token</label>
+        <type>password</type>
+        <help>Optional. Sent as "Authorization: Bearer &lt;token&gt;". Stored secret is shown masked; clear the field to remove it.</help>
+    </field>
+    <field>
+        <id>notifyupdate.general.ExtraHeaders</id>
+        <label>Extra headers</label>
+        <type>textbox</type>
+        <help>Optional. One "Name: value" per line. Stored headers are shown masked; clear the field to remove them.</help>
+    </field>
+    <field>
+        <id>notifyupdate.general.NotifyOnce</id>
+        <label>Notify once</label>
+        <type>checkbox</type>
+        <help>Only send when the set of pending updates changes, instead of on every scheduled check.</help>
+    </field>
+    <field>
+        <id>notifyupdate.general.VerifyTls</id>
+        <label>Verify TLS</label>
+        <type>checkbox</type>
+        <help>Verify the endpoint's TLS certificate. Disable only for self-signed endpoints you trust.</help>
+    </field>
+</form>

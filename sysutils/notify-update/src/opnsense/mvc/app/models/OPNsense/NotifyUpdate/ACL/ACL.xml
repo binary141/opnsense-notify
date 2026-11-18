@@ -1,0 +1,9 @@
+<acl>
+    <page-services-notifyupdate>
+        <name>Services: Notify Update Alerts</name>
+        <patterns>
+            <pattern>ui/notifyupdate/*</pattern>
+            <pattern>api/notifyupdate/*</pattern>
+        </patterns>
+    </page-services-notifyupdate>
+</acl>

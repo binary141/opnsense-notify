@@ -1,0 +1,25 @@
+Sends webhook notifications over HTTP(S) when events occur on the
+firewall. The first event source is the firmware update check: when
+updates are pending, a JSON event is POSTed to the configured endpoint.
+
+Any HTTP(S) endpoint that accepts a JSON POST can receive events. The
+transport is independent of the event source, so new event types can be
+added without changing how events are sent.
+
+Configure under Services -> Notify Update Alerts. Optional features
+include a bearer token, extra request headers, and notify-once
+de-duplication, which sends an event only when the set of pending
+updates changes. Schedule the check under System -> Settings -> Cron by
+selecting "Notify firmware update check". A "Send test event" button
+checks the endpoint with the saved settings.
+
+Changelog
+
+1.0
+	* Initial release.
+	* Firmware update event (firmware.update_available) with the pending
+	  package list.
+	* Test event from the GUI.
+	* Optional bearer token and extra request headers, stored masked.
+	* Notify-once de-duplication of repeated scheduled alerts.
+	* Configurable TLS verification and 10 s connect / 30 s total timeouts.
