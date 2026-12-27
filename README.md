@@ -9,22 +9,64 @@ The plugin lives in [`sysutils/notify-update/`](sysutils/notify-update/). Its fu
 including the payload format and how to add event types, are in that directory's
 [README](sysutils/notify-update/README.md).
 
-## Usage
+## Install from the web GUI
 
-1. Copy `sysutils/notify-update/` into an `opnsense/plugins` checkout, then build and install:
-   ```sh
-   make package
-   pkg add work/pkg/os-notify-update-*.pkg
-   service configd restart
-   ```
-2. In the web GUI, go to **Services → Notify Update Alerts**, set the endpoint URL
+The plugin is published as a signed package repository on GitHub Pages. OPNsense has no GUI
+setting for adding a repository, so run this once from a root shell on the firewall:
+
+```sh
+mkdir -p /usr/local/etc/pkg/keys
+fetch -o /usr/local/etc/pkg/keys/notify-update.pub https://binary141.github.io/opnsense-notify/notify-update.pub
+fetch -o /usr/local/etc/pkg/repos/notify-update.conf https://binary141.github.io/opnsense-notify/notify-update.conf
+```
+
+Then, in the web GUI:
+
+1. Go to **System → Firmware → Status** and click **Check for updates**.
+2. Go to **System → Firmware → Plugins** and install `os-notify-update`. It comes from a
+   third-party repository, so you may need to enable the display of community plugins.
+
+New versions arrive with normal firmware updates.
+
+If you installed the plugin by hand before, remove it first (`pkg delete os-notify-update`).
+
+## Configure
+
+1. Go to **Services → Notify Update Alerts**, set the endpoint URL
    (and an optional bearer token or extra headers), then **Save**.
-3. Click **Send test event** to confirm the endpoint receives it.
-4. Schedule the check under **System → Settings → Cron** by selecting
+2. Click **Send test event** to confirm the endpoint receives it.
+3. Schedule the check under **System → Settings → Cron** by selecting
    **Notify firmware update check**.
 
-## Installation
-# Installing os-notify-update on a local OPNsense box
+## Publishing
+
+[`publish.yml`](.github/workflows/publish.yml) builds the package on FreeBSD, signs the
+repository and deploys it to GitHub Pages on each push to `main` that changes the plugin.
+
+One-time setup:
+
+1. In the GitHub repository, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+2. Create the signing key outside the checkout and store it as an Actions secret:
+   ```sh
+   (umask 077 && openssl genrsa -out ~/notify-update.key 4096)
+   gh secret set PKG_SIGNING_KEY --repo binary141/opnsense-notify < ~/notify-update.key
+   ```
+3. Keep a backup of the key somewhere safe. If you replace it, every firewall has to fetch
+   `notify-update.pub` again.
+
+To release a change, raise `PLUGIN_VERSION` in the
+[plugin Makefile](sysutils/notify-update/Makefile). Firewalls ignore a rebuild with the same version.
+
+The build uses the OPNsense `stable/26.7` plugins branch, set in
+[`scripts/build-repo.sh`](scripts/build-repo.sh). Update it when you move to a new release series.
+
+Anything this repository serves is installed as root. The signature protects against altered
+files on the hosting side, but not against someone who controls the GitHub account, so
+protect that account with two-factor authentication.
+
+# Manual installation
+
+Use this to test a change on a firewall before publishing it.
 
 ## 1. Enable SSH on OPNsense
 

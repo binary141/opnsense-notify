@@ -1,0 +1,66 @@
+name: Publish pkg repository
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - sysutils/**
+      - repo/**
+      - scripts/build-repo.sh
+      - .github/workflows/publish.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Write signing key
+        env:
+          PKG_SIGNING_KEY: ${{ secrets.PKG_SIGNING_KEY }}
+        run: |
+          if [ -z "$PKG_SIGNING_KEY" ]; then
+            echo "::error::The PKG_SIGNING_KEY secret is not set. See README.md."
+            exit 1
+          fi
+          (umask 077 && printf '%s\n' "$PKG_SIGNING_KEY" > signing.key)
+
+      # Pinned to a commit because this action can read the signing key.
+      - name: Build package and repository on FreeBSD
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          release: "14.4"
+          usesh: true
+          prepare: pkg install -y git
+          run: scripts/build-repo.sh signing.key _site
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f signing.key
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

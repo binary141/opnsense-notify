@@ -6,6 +6,8 @@ event is POSTed to the endpoint you configure.
 
 ## Install
 
+To install from the web GUI, see the [repository README](../../README.md). To build by hand:
+
 Copy this directory into the `opnsense/plugins` tree as `sysutils/notify-update/`, then:
 
 ```sh
