@@ -38,35 +38,9 @@ If you installed the plugin by hand before, remove it first (`pkg delete os-noti
 3. Schedule the check under **System → Settings → Cron** by selecting
    **Notify firmware update check**.
 
-## Publishing
-
-[`publish.yml`](.github/workflows/publish.yml) builds the package on FreeBSD, signs the
-repository and deploys it to GitHub Pages on each push to `main` that changes the plugin.
-
-One-time setup:
-
-1. In the GitHub repository, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
-2. Create the signing key outside the checkout and store it as an Actions secret:
-   ```sh
-   (umask 077 && openssl genrsa -out ~/notify-update.key 4096)
-   gh secret set PKG_SIGNING_KEY --repo binary141/opnsense-notify < ~/notify-update.key
-   ```
-3. Keep a backup of the key somewhere safe. If you replace it, every firewall has to fetch
-   `notify-update.pub` again.
-
-To release a change, raise `PLUGIN_VERSION` in the
-[plugin Makefile](sysutils/notify-update/Makefile). Firewalls ignore a rebuild with the same version.
-
-The build uses the OPNsense `stable/26.7` plugins branch, set in
-[`scripts/build-repo.sh`](scripts/build-repo.sh). Update it when you move to a new release series.
-
-Anything this repository serves is installed as root. The signature protects against altered
-files on the hosting side, but not against someone who controls the GitHub account, so
-protect that account with two-factor authentication.
-
 # Manual installation
 
-Use this to test a change on a firewall before publishing it.
+Use this to test a local change on a firewall.
 
 ## 1. Enable SSH on OPNsense
 
